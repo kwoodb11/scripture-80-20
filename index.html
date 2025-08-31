@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JW Scripture Memorization System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #34495e, #2c3e50);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .step.active {
+            background: #3498db;
+            transform: scale(1.2);
+        }
+
+        .step.completed {
+            background: #27ae60;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .scripture-selector {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .scripture-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+        }
+
+        .scripture-card.hidden {
+            display: none !important;
+        }
+
+        .scripture-reference {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .scripture-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            font-style: italic;
+            color: #34495e;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .step-content {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .step-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .text-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 1.1em;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .text-area:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #27ae60, #219a52);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        }
+
+        .audio-controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .reading-counter {
+            font-size: 1.2em;
+            margin: 10px 0;
+            padding: 10px;
+            background: #e8f4f8;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .visualization-prompt {
+            background: #fef9e7;
+            border: 1px solid #f39c12;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .memory-check {
+            background: #e8f5e8;
+            border: 1px solid #27ae60;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .progress-indicator {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        .schedule-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .due-reviews-alert {
+            background: #ffebee;
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .calendar-export {
+            background: #e8f5e8;
+            border: 1px solid #27ae60;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .calendar-link {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            margin: 5px;
+            font-size: 0.9em;
+        }
+
+        .review-item {
+            background: white;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .review-item.due-today {
+            border-left-color: #e74c3c;
+            background: #ffebee;
+        }
+
+        .review-item.overdue {
+            border-left-color: #c0392b;
+            background: #fadbd8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <!-- App Logo -->
+            <div style="margin-bottom: 20px;">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width: 80px; height: 80px;">
+                    <!-- Background circle with gradient -->
+                    <defs>
+                        <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#3498db;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#2c3e50;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="bookGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ecf0f1;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#bdc3c7;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="lightGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#f1c40f;stop-opacity:0.8" />
+                            <stop offset="100%" style="stop-color:#f39c12;stop-opacity:0.4" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- Main background circle -->
+                    <circle cx="100" cy="100" r="95" fill="url(#bgGradient)" stroke="#2c3e50" stroke-width="3"/>
+                    
+                    <!-- Light rays from behind the book -->
+                    <g opacity="0.6">
+                        <path d="M100 40 L85 25 L90 20 L100 35 L110 20 L115 25 Z" fill="url(#lightGradient)"/>
+                        <path d="M100 40 L125 30 L128 35 L105 42 L128 49 L125 54 Z" fill="url(#lightGradient)"/>
+                        <path d="M100 40 L115 55 L110 60 L100 45 L90 60 L85 55 Z" fill="url(#lightGradient)"/>
+                        <path d="M100 40 L75 30 L72 35 L95 42 L72 49 L75 54 Z" fill="url(#lightGradient)"/>
+                    </g>
+                    
+                    <!-- Open book -->
+                    <g transform="translate(100,100)">
+                        <!-- Book shadow -->
+                        <ellipse cx="2" cy="35" rx="45" ry="8" fill="#2c3e50" opacity="0.3"/>
+                        
+                        <!-- Left page -->
+                        <path d="M-40 -25 Q-40 -30 -35 -30 L-5 -30 Q0 -30 0 -25 L0 25 Q0 30 -5 30 L-35 30 Q-40 30 -40 25 Z" 
+                              fill="url(#bookGradient)" stroke="#95a5a6" stroke-width="1"/>
+                        
+                        <!-- Right page -->
+                        <path d="M40 -25 Q40 -30 35 -30 L5 -30 Q0 -30 0 -25 L0 25 Q0 30 5 30 L35 30 Q40 30 40 25 Z" 
+                              fill="url(#bookGradient)" stroke="#95a5a6" stroke-width="1"/>
+                        
+                        <!-- Book spine -->
+                        <path d="M-2 -30 L2 -30 L2 30 L-2 30 Z" fill="#34495e"/>
+                        
+                        <!-- Scripture text lines on left page -->
+                        <line x1="-32" y1="-20" x2="-8" y2="-20" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="-32" y1="-12" x2="-8" y2="-12" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="-32" y1="-4" x2="-15" y2="-4" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="-32" y1="4" x2="-8" y2="4" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="-32" y1="12" x2="-12" y2="12" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        
+                        <!-- Scripture text lines on right page -->
+                        <line x1="8" y1="-20" x2="32" y2="-20" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="8" y1="-12" x2="32" y2="-12" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="8" y1="-4" x2="25" y2="-4" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="8" y1="4" x2="32" y2="4" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                        <line x1="8" y1="12" x2="20" y2="12" stroke="#2c3e50" stroke-width="1.5" opacity="0.7"/>
+                    </g>
+                    
+                    <!-- Seven step indicators around the book -->
+                    <g>
+                        <!-- Step circles -->
+                        <circle cx="65" cy="60" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="65" y="65" text-anchor="middle" fill="white" font-family="Arial" font-size="10" font-weight="bold">1</text>
+                        
+                        <circle cx="100" cy="50" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="100" y="55" text-anchor="middle" fill="white" font-family="Arial" font-size="10" font-weight="bold">2</text>
+                        
+                        <circle cx="135" cy="60" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="135" y="65" text-anchor="middle" fill="white" font-family="Arial" font-size="10" font-weight="bold">3</text>
+                        
+                        <circle cx="150" cy="100" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="150" y="105" text-anchor="middle" fill="white" font-family="Arial" font-size="10" font-weight="bold">4</text>
+                        
+                        <circle cx="135" cy="140" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="135" y="145" text-anchor="middle" fill="white" font-family="Arial" font-size="10" font-weight="bold">5</text>
+                        
+                        <circle cx="100" cy="150" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="100" y="155" text-anchor="middle" fill="white" font-family="Arial" font-size="10" font-weight="bold">6</text>
+                        
+                        <circle cx="65" cy="140" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="65" y="145" text-anchor="middle" fill="white" font-family="Arial" font-size="10" font-weight="bold">7</text>
+                        
+                        <circle cx="50" cy="100" r="8" fill="#27ae60" stroke="white" stroke-width="2"/>
+                        <text x="50" y="105" text-anchor="middle" fill="white" font-family="Arial" font-size="8" font-weight="bold">📅</text>
+                    </g>
+                    
+                    <!-- Memory/brain symbol -->
+                    <g transform="translate(100,75)" opacity="0.8">
+                        <path d="M-8 -8 Q-12 -12 -8 -16 Q-4 -20 0 -16 Q4 -20 8 -16 Q12 -12 8 -8 Q8 -4 4 -4 Q0 0 -4 -4 Q-8 -4 -8 -8" 
+                              fill="#e74c3c" stroke="white" stroke-width="1"/>
+                    </g>
+                </svg>
+            </div>
+            <h1>Scripture Memorization System</h1>
+            <p>7-Step Scientific Approach to Scripture Mastery</p>
+            <div class="step-indicator">
+                <div class="step" id="step-1">1</div>
+                <div class="step" id="step-2">2</div>
+                <div class="step" id="step-3">3</div>
+                <div class="step" id="step-4">4</div>
+                <div class="step" id="step-5">5</div>
+                <div class="step" id="step-6">6</div>
+                <div class="step" id="step-7">7</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="due-reviews-alert" style="display: none;"></div>
+
+            <div class="scripture-selector">
+                <button class="btn" onclick="showScriptureList()">Select Scripture to Memorize</button>
+                <button class="btn btn-secondary" onclick="showSchedule()">View Review Schedule</button>
+                <button class="btn btn-secondary" onclick="addCustomScripture()">Add Custom Scripture</button>
+                <button class="btn btn-secondary" onclick="checkDueReviews()">Check Due Reviews</button>
+            </div>
+
+            <div id="scripture-selection-modal" style="display: none;"></div>
+
+            <div id="current-scripture" class="scripture-card" style="display: none;">
+                <div class="scripture-reference" id="scripture-ref"></div>
+                <div class="scripture-text" id="scripture-text"></div>
+            </div>
+
+            <div id="step1" class="step-content">
+                <div class="step-title">Step 1: Read Aloud 3 Times</div>
+                <div class="reading-counter" id="reading-counter">Reading 1 of 3</div>
+                <div class="audio-controls">
+                    <button class="btn" onclick="markReading()">Mark This Reading Complete</button>
+                </div>
+                <p>Read the scripture aloud slowly and clearly. Focus on pronunciation and rhythm. This engages auditory memory.</p>
+            </div>
+
+            <div id="step2" class="step-content">
+                <div class="step-title">Step 2: Create Mental Image</div>
+                <div class="visualization-prompt">
+                    <p><strong>Visualization Exercise:</strong></p>
+                    <p>Close your eyes and create a vivid mental picture. What scene does this scripture describe? What colors, sounds, or feelings do you associate with it?</p>
+                </div>
+                <textarea class="text-area" id="visualization-input" placeholder="Describe the mental image you created..."></textarea>
+                <button class="btn" onclick="completeStep(2)">Save Visualization & Continue</button>
+            </div>
+
+            <div id="step3" class="step-content">
+                <div class="step-title">Step 3: Write from Memory</div>
+                <div class="memory-check">
+                    <p>First, hide the scripture above so you can't see it:</p>
+                    <button class="btn btn-secondary" onclick="toggleScripture()" id="cover-btn">Hide Scripture</button>
+                    <p style="margin-top: 15px;">Now write the complete scripture from memory:</p>
+                </div>
+                <textarea class="text-area" id="memory-write" placeholder="Write the complete scripture from memory..."></textarea>
+                <button class="btn" onclick="checkMemoryWrite()">Check My Writing</button>
+                <button class="btn btn-secondary" onclick="showScriptureHint()">Need a Hint?</button>
+                <div id="memory-feedback" style="display: none; margin-top: 15px;"></div>
+            </div>
+
+            <div id="step4" class="step-content">
+                <div class="step-title">Step 4: Explain in Your Own Words</div>
+                <p>What does this scripture mean? Explain it as if teaching someone who has never heard it before:</p>
+                <textarea class="text-area" id="meaning-explanation" placeholder="Explain what this scripture teaches..."></textarea>
+                <button class="btn" onclick="completeStep(4)">Save Explanation & Continue</button>
+            </div>
+
+            <div id="step5" class="step-content">
+                <div class="step-title">Step 5: Connect Related Scriptures</div>
+                <p>Think of 2-3 other scriptures that relate to this same teaching or theme:</p>
+                <div id="connection-inputs">
+                    <input type="text" class="text-area" style="height: 50px;" placeholder="Related scripture 1 (e.g., John 3:16)" id="connection1">
+                    <input type="text" class="text-area" style="height: 50px;" placeholder="Related scripture 2" id="connection2">
+                    <input type="text" class="text-area" style="height: 50px;" placeholder="Related scripture 3 (optional)" id="connection3">
+                </div>
+                <button class="btn" onclick="completeStep(5)">Save Connections & Continue</button>
+            </div>
+
+            <div id="step6" class="step-content">
+                <div class="step-title">Step 6: Walking Recitation</div>
+                <div class="visualization-prompt">
+                    <p><strong>Physical Memory Exercise:</strong></p>
+                    <p>Stand up and walk around while reciting this scripture aloud. The physical movement helps encode the memory. Recite it at least 3 times while walking.</p>
+                </div>
+                <div class="audio-controls">
+                    <button class="btn" onclick="startWalkingTimer()">Start 5-Minute Walking Timer</button>
+                    <div id="walking-timer" style="display: none; margin-top: 15px;">
+                        <div class="reading-counter">Walking Time: <span id="timer-display">5:00</span></div>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="completeStep(6)">Completed Walking Practice</button>
+            </div>
+
+            <div id="step7" class="step-content">
+                <div class="step-title">Step 7: Schedule Spaced Reviews</div>
+                <div class="schedule-info">
+                    <h3>Your Review Schedule:</h3>
+                    <p id="review-dates"></p>
+                </div>
+                <div class="calendar-export">
+                    <h4>Add to Your Phone Calendar:</h4>
+                    <p>Tap the links below to add review reminders to your calendar app:</p>
+                    <div id="calendar-links"></div>
+                </div>
+                <p>This scripture has been added to your spaced repetition schedule.</p>
+                <button class="btn btn-success" onclick="completeMemorization()">Complete Memorization Process</button>
+                <button class="btn" onclick="startNewScripture()">Memorize Another Scripture</button>
+            </div>
+
+            <div class="progress-indicator">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scriptureData = [
+            ["Matthew 24:3, 7, 8", "Tell us, when will these things be, and what will be the sign of your presence and of the conclusion of the system of things? For nation will rise against nation and kingdom against kingdom, and there will be food shortages and earthquakes in one place after another. All these things are a beginning of pangs of distress.", "The Future"],
+            ["Luke 21:10, 11", "Then he said to them: Nation will rise against nation, and kingdom against kingdom. There will be great earthquakes, and in one place after another food shortages and pestilences; and there will be fearful sights and from heaven great signs.", "The Future"],
+            ["2 Timothy 3:1-5", "But know this, that in the last days critical times hard to deal with will be here. For men will be lovers of themselves, lovers of money, boastful, haughty, blasphemers, disobedient to parents, unthankful, disloyal, having no natural affection, not open to any agreement, slanderers, without self-control, fierce, without love of goodness, betrayers, headstrong, puffed up with pride, lovers of pleasures rather than lovers of God, having an appearance of godliness but proving false to its power; and from these turn away.", "The Future"],
+            ["Psalm 104:5", "He has established the earth on its foundations; it will not be moved from its place forever and ever.", "The Future"],
+            ["Ecclesiastes 1:4", "A generation is going, and a generation is coming, but the earth remains forever.", "The Future"],
+            ["Isaiah 35:1, 2", "The wilderness and the parched land will exult, and the desert plain will be joyful and blossom as the saffron. Without fail it will blossom, and it will be joyful with joyousness and with glad crying.", "The Future"],
+            ["Revelation 11:18", "But the nations became wrathful, and your own wrath came, and the appointed time came for the dead to be judged and to reward your slaves the prophets and the holy ones and those fearing your name, the small and the great, and to bring to ruin those ruining the earth.", "The Future"],
+            ["Isaiah 33:24", "And no resident will say: I am sick. The people dwelling in the land will be pardoned for their error.", "The Future"],
+            ["Isaiah 35:5, 6", "At that time the eyes of the blind will be opened, and the ears of the deaf will be unstopped. At that time the lame will leap like the deer, and the tongue of the speechless will shout for joy.", "The Future"],
+            ["Psalm 37:29", "The righteous will possess the earth, and they will live forever on it.", "The Future"],
+            ["Matthew 5:5", "Happy are the mild-tempered, since they will inherit the earth.", "The Future"],
+            ["Ephesians 5:33", "Nevertheless, each one of you must love his wife as he does himself; on the other hand, the wife should have deep respect for her husband.", "Family"],
+            ["Colossians 3:19", "Husbands, keep on loving your wives and do not be bitterly angry with them.", "Family"],
+            ["Colossians 3:18", "Wives, be in subjection to your husbands, as it is becoming in the Lord.", "Family"],
+            ["Malachi 2:16", "For I hate divorce, says Jehovah the God of Israel, and the one who covers his garment with violence, says Jehovah of armies. And you should keep watch over your spirit, and you must not deal treacherously.", "Family"],
+            ["Matthew 19:4-6, 9", "In reply he said: Did you not read that the one who created them from the beginning made them male and female and said: For this reason a man will leave his father and his mother and will stick to his wife, and the two will be one flesh? So that they are no longer two, but one flesh. Therefore, what God has yoked together, let no man put apart. I say to you that whoever divorces his wife, except on the ground of sexual immorality, and marries another commits adultery.", "Family"],
+            ["Hebrews 13:4", "Let marriage be honorable among all, and let the marriage bed be without defilement, for God will judge sexually immoral people and adulterers.", "Family"],
+            ["Proverbs 1:8, 9", "Listen, my son, to the discipline of your father, and do not forsake the instruction of your mother. For they are a graceful wreath for your head and a fine ornament for your neck.", "Family"],
+            ["Ephesians 6:1-3", "Children, be obedient to your parents in union with the Lord, for this is righteous. Honor your father and your mother is the first command with a promise: That it may go well with you and you may remain a long time on the earth.", "Family"],
+            ["Psalm 83:18", "May people know that you, whose name is Jehovah, you alone are the Most High over all the earth.", "God"],
+            ["Jeremiah 10:10", "But Jehovah is truly God. He is the living God and the eternal King. Because of his indignation the earth will rock, and no nations will endure his denunciation.", "God"],
+            ["2 Timothy 3:16, 17", "All Scripture is inspired of God and beneficial for teaching, for reproving, for setting things straight, for disciplining in righteousness, so that the man of God may be fully competent, completely equipped for every good work.", "God"],
+            ["2 Peter 1:20, 21", "For you know this first, that no prophecy of Scripture springs from any private interpretation. For prophecy was at no time brought by mans will, but men spoke from God as they were moved by holy spirit.", "God"],
+            ["Deuteronomy 10:17", "For Jehovah your God is the God of gods and the Lord of lords, the God great, mighty, and awe-inspiring, who treats none with partiality nor accepts a bribe.", "God"],
+            ["Acts 10:34, 35", "At this Peter began to speak, and he said: Now I truly understand that God is not partial, but in every nation the man who fears him and does what is right is acceptable to him.", "God"],
+            ["Psalm 46:1", "God is our refuge and strength, a help that is readily found in times of distress.", "God"],
+            ["Psalm 145:18, 19", "Jehovah is near to all those calling on him, to all who call on him in truth. He satisfies the desire of those who fear him; he hears their cry for help, and he rescues them.", "God"],
+            ["Psalm 62:8", "Trust in him at all times, O people. Pour out your heart before him. God is a refuge for us.", "Prayer"],
+            ["Psalm 65:2", "O Hearer of prayer, to you people of all sorts will come.", "Prayer"],
+            ["1 Peter 5:7", "While you throw all your anxiety on him, because he cares for you.", "Prayer"],
+            ["Matthew 6:7-13", "When praying, do not say the same things over and over again as the people of the nations do, for they imagine they will get a hearing for their use of many words. So do not be like them, for your Father knows what you need even before you ask him. You must pray, then, this way: Our Father in the heavens, let your name be sanctified. Let your Kingdom come. Let your will take place, as in heaven, also on earth. Give us today our bread for this day; and forgive us our debts, as we also have forgiven our debtors. And do not bring us into temptation, but deliver us from the wicked one.", "Prayer"],
+            ["Luke 11:1-4", "Now as he was praying in a certain place, when he finished, one of his disciples said to him: Lord, teach us to pray, just as John taught his disciples. Then he said to them: Whenever you pray, say: Father, let your name be sanctified. Let your Kingdom come. Give us each day our bread according to our daily need. And forgive us our sins, for we ourselves also forgive everyone who is in debt to us; and do not bring us into temptation.", "Prayer"],
+            ["Matthew 7:7, 8", "Keep on asking, and it will be given you; keep on seeking, and you will find; keep on knocking, and it will be opened to you. For everyone asking receives, and everyone seeking finds, and to everyone knocking, it will be opened.", "Prayer"],
+            ["1 Thessalonians 5:17", "Pray constantly.", "Prayer"],
+            ["Matthew 6:14, 15", "For if you forgive men their trespasses, your heavenly Father will also forgive you; whereas if you do not forgive men their trespasses, neither will your Father forgive your trespasses.", "Jesus"],
+            ["Matthew 6:34", "So never be anxious about the next day, for the next day will have its own anxieties. Each day has enough of its own troubles.", "Jesus"],
+            ["Matthew 7:12", "All things, therefore, that you want men to do to you, you also must do to them. This, in fact, is what the Law and the Prophets mean.", "Jesus"],
+            ["Matthew 24:14", "And this good news of the Kingdom will be preached in all the inhabited earth for a witness to all the nations, and then the end will come.", "Jesus"],
+            ["Matthew 16:16", "Simon Peter answered: You are the Christ, the Son of the living God.", "Jesus"],
+            ["John 3:16", "For God loved the world so much that he gave his only-begotten Son, so that everyone exercising faith in him might not be destroyed but have everlasting life.", "Jesus"],
+            ["1 John 4:15", "Whoever acknowledges that Jesus is the Son of God, God remains in union with such one and he in union with God.", "Jesus"],
+            ["John 14:28", "You heard that I said to you: I am going away and I am coming back to you. If you loved me, you would rejoice that I am going to the Father, for the Father is greater than I am.", "Jesus"],
+            ["1 Corinthians 11:3", "But I want you to know that the head of every man is the Christ; in turn, the head of a woman is the man; in turn, the head of the Christ is God.", "Jesus"],
+            ["Daniel 2:44", "In the days of those kings the God of heaven will set up a kingdom that will never be destroyed. And this kingdom will not be passed on to any other people. It will crush and put an end to all these kingdoms, and it itself will stand forever.", "Gods Kingdom"],
+            ["Daniel 7:13, 14", "I kept watching in the visions of the night, and look! with the clouds of the heavens, someone like a son of man was coming; and he gained access to the Ancient of Days, and they brought him up close before that One. And to him there were given rulership and honor and a kingdom, that the peoples, nations, and language groups should all serve him. His rulership is an everlasting rulership that will not pass away, and his kingdom will not be destroyed.", "Gods Kingdom"],
+            ["Matthew 6:9, 10", "You must pray, then, this way: Our Father in the heavens, let your name be sanctified. Let your Kingdom come. Let your will take place, as in heaven, also on earth.", "Gods Kingdom"],
+            ["Revelation 11:15", "The seventh angel blew his trumpet. And there were loud voices in heaven, saying: The kingdom of the world has become the kingdom of our Lord and of his Christ, and he will rule as king forever and ever.", "Gods Kingdom"],
+            ["Psalm 2:7-9", "Let me proclaim the decree of Jehovah; he said to me: You are my son; today I have become your father. Ask of me, and I will give nations as your inheritance and the ends of the earth as your possession. You will break them with an iron scepter, and you will dash them to pieces like a potters vessel.", "Gods Kingdom"],
+            ["Psalm 37:10, 11", "Just a little while longer, and the wicked will be no more; you will look at where they were, and they will not be there. But the meek will possess the earth, and they will find exquisite delight in the abundance of peace.", "Gods Kingdom"],
+            ["Psalm 46:9", "He is bringing an end to wars throughout the earth. He breaks the bow and shatters the spear; he burns the military wagons with fire.", "Gods Kingdom"],
+            ["Isaiah 65:21-23", "They will build houses and live in them, and they will plant vineyards and eat their fruitage. They will not build for someone else to inhabit, nor will they plant for others to eat. For the days of my people will be like the days of a tree, and the work of their hands my chosen ones will enjoy to the full. They will not toil for nothing, nor will they bear children for distress, because they are the offspring made up of those blessed by Jehovah, and their descendants with them.", "Gods Kingdom"],
+            ["Deuteronomy 32:4", "The Rock, perfect is his activity, for all his ways are justice. A God of faithfulness who is never unjust; righteous and upright is he.", "Suffering"],
+            ["James 1:13", "When under trial, let no one say: I am being tried by God. For with evil things God cannot be tried, nor does he himself try anyone.", "Suffering"],
+            ["Luke 4:5, 6", "So he brought him up and showed him all the kingdoms of the inhabited earth in an instant of time. Then the Devil said to him: I will give you all this authority and their glory, because it has been handed over to me, and I give it to whomever I wish.", "Suffering"],
+            ["1 John 5:19", "We know that we originate with God, but the whole world is lying in the power of the wicked one.", "Suffering"],
+            ["Psalm 34:17-19", "They cried out, and Jehovah heard and rescued them from all their distresses. Jehovah is close to the brokenhearted; he saves those who are crushed in spirit. The calamities of the righteous one are many, but Jehovah rescues him from them all.", "Suffering"],
+            ["Isaiah 41:10, 13", "Do not be afraid, for I am with you. Do not be anxious, for I am your God. I will fortify you, yes, I will help you, I will really hold on to you with my right hand of righteousness. For I, Jehovah your God, am grasping your right hand, the One saying to you, Do not be afraid. I will help you.", "Suffering"],
+            ["Isaiah 65:17", "For look! I am creating new heavens and a new earth; and the former things will not be called to mind, nor will they come up into the heart.", "Suffering"],
+            ["Revelation 21:3, 4", "With that I heard a loud voice from the throne say: Look! The tent of God is with mankind, and he will reside with them, and they will be his people. And God himself will be with them. And he will wipe out every tear from their eyes, and death will be no more, neither will mourning nor outcry nor pain be anymore. The former things have passed away.", "Suffering"],
+            ["Ecclesiastes 9:5", "For the living know that they will die, but the dead know nothing at all, nor do they have any more reward, because all memory of them is forgotten.", "Death"],
+            ["John 11:11-14", "After he said these things, he added: Lazarus our friend has fallen asleep, but I am traveling there to awaken him. The disciples then said to him: Lord, if he is sleeping, he will get well. Jesus, however, had spoken about his death. But they imagined he was speaking about taking rest in sleep. Then Jesus said to them plainly: Lazarus has died.", "Death"],
+            ["Psalm 146:4", "His spirit goes out, he returns to the ground; on that very day his thoughts perish.", "Death"],
+            ["Ecclesiastes 9:6, 10", "Also, their love and their hate and their jealousy have already perished, and they no longer have any share in what is done under the sun. Whatever your hand finds to do, do with all your might, for there is no work nor planning nor knowledge nor wisdom in the Grave, where you are going.", "Death"],
+            ["Job 14:13-15", "O that in the Grave you would conceal me, that you would hide me until your anger passes by, that you would set a time limit for me and remember me! If a man dies, can he live again? I will wait all the days of my compulsory service until my relief comes. You will call, and I will answer you. You will long for the work of your hands.", "Death"],
+            ["John 5:28, 29", "Do not be amazed at this, for the hour is coming in which all those in the memorial tombs will hear his voice and come out, those who did good things to a resurrection of life, and those who practiced vile things to a resurrection of judgment.", "Death"],
+            ["Acts 24:15", "And I have hope toward God, which hope these men also look forward to, that there is going to be a resurrection of both the righteous and the unrighteous.", "Death"],
+            ["Isaiah 25:8", "He will swallow up death forever, and the Sovereign Lord Jehovah will wipe away the tears from all faces. The reproach of his people he will take away from all the earth, for Jehovah himself has spoken it.", "Death"],
+            ["Jeremiah 7:11", "Has this house that bears my name become a cave of robbers in your eyes? But I have seen it all, declares Jehovah.", "Religion"],
+            ["Matthew 7:13, 14", "Go in through the narrow gate, because broad is the gate and spacious is the road leading off into destruction, and many are going in through it; whereas narrow is the gate and cramped the road leading off into life, and few are finding it.", "Religion"],
+            ["Matthew 7:21-23", "Not everyone saying to me, Lord, Lord, will enter into the Kingdom of the heavens, but only the one doing the will of my Father who is in the heavens will. Many will say to me in that day: Lord, Lord, did we not prophesy in your name, and expel demons in your name, and perform many powerful works in your name? And then I will declare to them: I never knew you! Get away from me, you workers of lawlessness!", "Religion"],
+            ["Isaiah 29:13", "Jehovah says: This people approaches me with their mouth and they honor me with their lips, but their heart is far from me; and their fear of me is based on commands of men that they have been taught.", "Religion"],
+            ["Micah 3:11", "Her leaders judge for a bribe, her priests teach for a price, and her prophets practice divination for money. Yet they lean on Jehovah and say: Is not Jehovah in our midst? No calamity will come upon us.", "Religion"],
+            ["Mark 7:6-8", "He said to them: Isaiah aptly prophesied about you hypocrites, as it is written: This people honor me with their lips, but their hearts are far removed from me. It is in vain that they keep worshipping me, for they teach commands of men as doctrines. You let go of the commandment of God and cling to the tradition of men.", "Religion"],
+            ["Micah 4:3", "He will render judgment among many peoples and set matters straight respecting mighty nations far away. They will beat their swords into plowshares and their spears into pruning shears. Nation will not lift up sword against nation, nor will they learn war anymore.", "Religion"],
+            ["John 13:34, 35", "I am giving you a new commandment, that you love one another; just as I have loved you, you also love one another. By this all will know that you are my disciples if you have love among yourselves.", "Religion"]
+        ];
+
+        const scriptures = scriptureData.map(function(item, index) {
+            return {
+                reference: item[0],
+                text: item[1],
+                theme: item[2],
+                index: index
+            };
+        });
+
+        let currentState = {
+            currentScripture: null,
+            currentStep: 1,
+            readingCount: 0,
+            walkingTimer: null,
+            memorizedScriptures: JSON.parse(localStorage.getItem('memorizedScriptures') || '[]'),
+            scriptureVisible: true
+        };
+
+        function selectScripture(index) {
+            currentState.currentScripture = scriptures[index];
+            currentState.currentStep = 1;
+            currentState.readingCount = 0;
+            currentState.scriptureVisible = true;
+            
+            const scriptureCard = document.getElementById('current-scripture');
+            scriptureCard.style.display = 'block';
+            scriptureCard.classList.remove('hidden');
+            
+            document.getElementById('scripture-ref').textContent = currentState.currentScripture.reference;
+            document.getElementById('scripture-text').textContent = currentState.currentScripture.text;
+            
+            const coverBtn = document.getElementById('cover-btn');
+            coverBtn.textContent = 'Hide Scripture';
+            coverBtn.className = 'btn btn-secondary';
+            
+            startStep(1);
+            updateProgress();
+        }
+
+        function startStep(stepNumber) {
+            document.querySelectorAll('.step-content').forEach(function(content) {
+                content.classList.remove('active');
+            });
+            
+            document.getElementById('step' + stepNumber).classList.add('active');
+            updateStepIndicators(stepNumber);
+            currentState.currentStep = stepNumber;
+            updateProgress();
+        }
+
+        function updateStepIndicators(currentStep) {
+            for (let i = 1; i <= 7; i++) {
+                const stepEl = document.getElementById('step-' + i);
+                stepEl.classList.remove('active', 'completed');
+                
+                if (i === currentStep) {
+                    stepEl.classList.add('active');
+                } else if (i < currentStep) {
+                    stepEl.classList.add('completed');
+                }
+            }
+        }
+
+        function markReading() {
+            currentState.readingCount++;
+            document.getElementById('reading-counter').textContent = 'Reading ' + currentState.readingCount + ' of 3';
+            
+            if (currentState.readingCount >= 3) {
+                document.getElementById('reading-counter').textContent = "All 3 readings complete!";
+                setTimeout(function() { startStep(2); }, 1000);
+            }
+        }
+
+        function completeStep(stepNumber) {
+            setTimeout(function() { startStep(stepNumber + 1); }, 500);
+        }
+
+        function checkMemoryWrite() {
+            const userText = document.getElementById('memory-write').value.toLowerCase().trim();
+            const correctText = currentState.currentScripture.text.toLowerCase();
+            
+            const similarity = calculateSimilarity(userText, correctText);
+            const feedback = document.getElementById('memory-feedback');
+            
+            feedback.style.display = 'block';
+            
+            if (similarity > 0.8) {
+                feedback.innerHTML = '<div style="color: #27ae60; background: #d5f4e6; padding: 15px; border-radius: 8px;"><strong>Excellent!</strong> Your recall is very accurate. <button class="btn btn-success" onclick="completeStep(3)" style="margin-top: 10px;">Continue to Next Step</button></div>';
+            } else if (similarity > 0.6) {
+                feedback.innerHTML = '<div style="color: #f39c12; background: #fef9e7; padding: 15px; border-radius: 8px;"><strong>Good effort!</strong> You got most of it. Review the original and try again.<button class="btn" onclick="clearMemoryWrite()" style="margin-top: 10px;">Try Again</button></div>';
+            } else {
+                feedback.innerHTML = '<div style="color: #e74c3c; background: #fadbd8; padding: 15px; border-radius: 8px;"><strong>Keep practicing!</strong> Read the scripture aloud a few more times, then try writing it again.<button class="btn" onclick="clearMemoryWrite()" style="margin-top: 10px;">Try Again</button></div>';
+            }
+        }
+
+        function clearMemoryWrite() {
+            document.getElementById('memory-write').value = '';
+            document.getElementById('memory-feedback').style.display = 'none';
+        }
+
+        function toggleScripture() {
+            const scriptureCard = document.getElementById('current-scripture');
+            const coverBtn = document.getElementById('cover-btn');
+            
+            if (currentState.scriptureVisible) {
+                scriptureCard.classList.add('hidden');
+                coverBtn.textContent = 'Show Scripture';
+                coverBtn.className = 'btn';
+                currentState.scriptureVisible = false;
+            } else {
+                scriptureCard.classList.remove('hidden');
+                coverBtn.textContent = 'Hide Scripture';
+                coverBtn.className = 'btn btn-secondary';
+                currentState.scriptureVisible = true;
+            }
+        }
+
+        function showScriptureHint() {
+            const firstFewWords = currentState.currentScripture.text.split(' ').slice(0, 3).join(' ');
+            alert('Hint: The scripture starts with "' + firstFewWords + '..."');
+        }
+
+        function calculateSimilarity(str1, str2) {
+            const words1 = str1.split(/\s+/);
+            const words2 = str2.split(/\s+/);
+            const commonWords = words1.filter(function(word) { return words2.includes(word); });
+            return commonWords.length / Math.max(words1.length, words2.length);
+        }
+
+        function startWalkingTimer() {
+            let timeLeft = 300;
+            document.getElementById('walking-timer').style.display = 'block';
+            
+            currentState.walkingTimer = setInterval(function() {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer-display').textContent = minutes + ':' + seconds.toString().padStart(2, '0');
+                
+                if (timeLeft <= 0) {
+                    clearInterval(currentState.walkingTimer);
+                    document.getElementById('timer-display').textContent = "Walking practice complete!";
+                }
+            }, 1000);
+        }
+
+        function completeMemorization() {
+            const today = new Date();
+            const reviewDates = [
+                new Date(today.getTime() + 1 * 24 * 60 * 60 * 1000),
+                new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000),
+                new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
+                new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000)
+            ];
+
+            const memorizedItem = {
+                reference: currentState.currentScripture.reference,
+                text: currentState.currentScripture.text,
+                theme: currentState.currentScripture.theme,
+                dateMemorized: today,
+                reviewDates: reviewDates,
+                nextReviewIndex: 0,
+                visualization: document.getElementById('visualization-input').value,
+                explanation: document.getElementById('meaning-explanation').value,
+                connections: [
+                    document.getElementById('connection1').value,
+                    document.getElementById('connection2').value,
+                    document.getElementById('connection3').value
+                ].filter(function(c) { return c.trim(); })
+            };
+            
+            currentState.memorizedScriptures.push(memorizedItem);
+            localStorage.setItem('memorizedScriptures', JSON.stringify(currentState.memorizedScriptures));
+            
+            generateCalendarLinks(memorizedItem);
+            alert('Scripture memorization complete! Scroll down to add review reminders to your calendar.');
+        }
+
+        function generateCalendarLinks(memorizedItem) {
+            const calendarLinksDiv = document.getElementById('calendar-links');
+            calendarLinksDiv.innerHTML = '';
+
+            memorizedItem.reviewDates.forEach(function(date, index) {
+                const reviewNumber = index + 1;
+                const dateStr = date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+                const endDate = new Date(date.getTime() + 15 * 60 * 1000);
+                const endDateStr = endDate.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+                
+                const title = 'Review Scripture: ' + memorizedItem.reference;
+                const description = 'Review memorized scripture - Review #' + reviewNumber + ' of 4';
+                
+                const googleCalendarUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + dateStr + '/' + endDateStr + '&details=' + encodeURIComponent(description);
+                
+                calendarLinksDiv.innerHTML += '<a href="' + googleCalendarUrl + '" target="_blank" class="calendar-link">Review ' + reviewNumber + ' - ' + date.toLocaleDateString() + '</a>';
+            });
+        }
+
+        function startNewScripture() {
+            resetSystem();
+            showScriptureList();
+        }
+
+        function resetSystem() {
+            currentState.currentStep = 1;
+            currentState.readingCount = 0;
+            currentState.scriptureVisible = true;
+            
+            document.getElementById('current-scripture').style.display = 'none';
+            document.querySelectorAll('.step-content').forEach(function(content) {
+                content.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.text-area, input').forEach(function(input) {
+                input.value = '';
+            });
+            
+            document.getElementById('memory-feedback').style.display = 'none';
+            
+            if (currentState.walkingTimer) {
+                clearInterval(currentState.walkingTimer);
+                currentState.walkingTimer = null;
+            }
+            
+            updateProgress();
+        }
+
+        function showSchedule() {
+            const schedule = currentState.memorizedScriptures
+                .filter(function(item) { return item.nextReviewIndex < item.reviewDates.length; })
+                .map(function(item) {
+                    const nextDate = new Date(item.reviewDates[item.nextReviewIndex]);
+                    const today = new Date();
+                    const isToday = nextDate.toDateString() === today.toDateString();
+                    const isOverdue = nextDate < today && !isToday;
+                    return {
+                        reference: item.reference,
+                        theme: item.theme,
+                        nextReview: nextDate,
+                        isToday: isToday,
+                        isOverdue: isOverdue
+                    };
+                })
+                .sort(function(a, b) { return a.nextReview - b.nextReview; });
+            
+            if (schedule.length === 0) {
+                alert('No scriptures in your review schedule yet. Memorize some scriptures first!');
+                return;
+            }
+            
+            let scheduleHTML = '<div style="max-height: 400px; overflow-y: auto;">';
+            schedule.forEach(function(item) {
+                const dateStr = item.nextReview.toLocaleDateString();
+                let className = 'review-item';
+                let statusText = '';
+                
+                if (item.isOverdue) {
+                    className += ' overdue';
+                    statusText = ' (OVERDUE!)';
+                } else if (item.isToday) {
+                    className += ' due-today';
+                    statusText = ' (DUE TODAY!)';
+                }
+                
+                scheduleHTML += '<div class="' + className + '"><strong>' + item.reference + '</strong> - ' + dateStr + statusText + '<br><small>' + item.theme + '</small></div>';
+            });
+            scheduleHTML += '</div>';
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.innerHTML = '<div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;"><div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto;"><h3 style="margin-bottom: 20px; color: #2c3e50;">Your Review Schedule</h3>' + scheduleHTML + '<div style="text-align: center; margin-top: 20px;"><button class="btn" onclick="this.closest(\'div\').remove()">Close</button></div></div></div>';
+            document.body.appendChild(alertDiv);
+        }
+
+        function checkDueReviews() {
+            const today = new Date();
+            const dueReviews = currentState.memorizedScriptures.filter(function(item) {
+                if (item.nextReviewIndex >= item.reviewDates.length) return false;
+                const reviewDate = new Date(item.reviewDates[item.nextReviewIndex]);
+                return reviewDate.toDateString() === today.toDateString() || reviewDate < today;
+            });
+
+            const alertDiv = document.getElementById('due-reviews-alert');
+            
+            if (dueReviews.length === 0) {
+                alertDiv.style.display = 'none';
+                return;
+            }
+
+            alertDiv.className = 'due-reviews-alert';
+            alertDiv.style.display = 'block';
+            
+            let reviewsHTML = '<h3 style="color: #e74c3c; margin-bottom: 15px;">⚠️ ' + dueReviews.length + ' Review' + (dueReviews.length > 1 ? 's' : '') + ' Due!</h3>';
+            dueReviews.forEach(function(item) {
+                reviewsHTML += '<div class="review-item due-today" style="margin: 10px 0;"><strong>' + item.reference + '</strong> - ' + item.theme + '<br><button class="btn" onclick="startReview(\'' + item.reference + '\')" style="margin-top: 8px;">Review Now</button><button class="btn btn-secondary" onclick="markReviewComplete(\'' + item.reference + '\')" style="margin-top: 8px;">Mark Complete</button></div>';
+            });
+            
+            alertDiv.innerHTML = reviewsHTML;
+        }
+
+        function startReview(scriptureRef) {
+            const scripture = scriptures.find(function(s) { return s.reference === scriptureRef; });
+            if (scripture) {
+                currentState.currentScripture = scripture;
+                document.getElementById('current-scripture').style.display = 'block';
+                document.getElementById('current-scripture').classList.remove('hidden');
+                document.getElementById('scripture-ref').textContent = scripture.reference;
+                document.getElementById('scripture-text').textContent = scripture.text;
+                startStep(3);
+            }
+        }
+
+        function markReviewComplete(scriptureRef) {
+            const scriptureIndex = currentState.memorizedScriptures.findIndex(function(s) { return s.reference === scriptureRef; });
+            if (scriptureIndex !== -1) {
+                currentState.memorizedScriptures[scriptureIndex].nextReviewIndex++;
+                localStorage.setItem('memorizedScriptures', JSON.stringify(currentState.memorizedScriptures));
+                alert('Review marked complete for ' + scriptureRef + '!');
+                checkDueReviews();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentState.currentStep - 1) / 7) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function showScriptureList() {
+            const themes = {};
+            scriptures.forEach(function(scripture, index) {
+                if (!themes[scripture.theme]) {
+                    themes[scripture.theme] = [];
+                }
+                themes[scripture.theme].push(scripture);
+            });
+
+            let modalHTML = '<div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;"><div style="background: white; padding: 30px; border-radius: 15px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto;"><h3 style="margin-bottom: 20px; color: #2c3e50; text-align: center;">Select Scripture to Memorize</h3><p style="text-align: center; margin-bottom: 20px; color: #7f8c8d;">Choose from ' + scriptures.length + ' scriptures organized by topic:</p>';
+
+            Object.keys(themes).forEach(function(theme) {
+                modalHTML += '<div style="margin-bottom: 25px;"><h4 style="color: #3498db; margin-bottom: 10px; border-bottom: 2px solid #ecf0f1; padding-bottom: 5px;">' + theme.toUpperCase() + '</h4>';
+                
+                themes[theme].forEach(function(scripture) {
+                    const shortText = scripture.text.length > 80 ? scripture.text.substring(0, 80) + '...' : scripture.text;
+                    
+                    // Check if this scripture has been memorized
+                    const memorizedItem = currentState.memorizedScriptures.find(function(item) {
+                        return item.reference === scripture.reference;
+                    });
+                    
+                    let statusIcon = '';
+                    let cardStyle = 'background: #f8f9fa; margin: 8px 0; padding: 12px; border-radius: 8px; border-left: 4px solid #3498db; cursor: pointer;';
+                    let statusText = '';
+                    
+                    if (memorizedItem) {
+                        if (memorizedItem.nextReviewIndex >= memorizedItem.reviewDates.length) {
+                            // Fully completed all reviews
+                            statusIcon = '<span style="float: right; color: #27ae60; font-size: 1.2em;">✓</span>';
+                            cardStyle = 'background: #d5f4e6; margin: 8px 0; padding: 12px; border-radius: 8px; border-left: 4px solid #27ae60; cursor: pointer;';
+                            statusText = '<small style="color: #27ae60; font-weight: bold;">MASTERED</small><br>';
+                        } else {
+                            // In review process
+                            const reviewsLeft = memorizedItem.reviewDates.length - memorizedItem.nextReviewIndex;
+                            statusIcon = '<span style="float: right; color: #f39c12; font-size: 1.1em;">⏳</span>';
+                            cardStyle = 'background: #fef9e7; margin: 8px 0; padding: 12px; border-radius: 8px; border-left: 4px solid #f39c12; cursor: pointer;';
+                            statusText = '<small style="color: #f39c12; font-weight: bold;">IN REVIEW (' + reviewsLeft + ' left)</small><br>';
+                        }
+                    }
+                    
+                    modalHTML += '<div style="' + cardStyle + '" onclick="selectScripture(' + scripture.index + '); closeModal();">' + statusIcon + '<strong style="color: #2c3e50;">' + scripture.reference + '</strong><br>' + statusText + '<small style="color: #7f8c8d; font-style: italic;">"' + shortText + '"</small></div>';
+                });
+                
+                modalHTML += '</div>';
+            });
+
+            modalHTML += '<div style="text-align: center; margin-top: 20px;"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button></div></div></div>';
+
+            document.getElementById('scripture-selection-modal').innerHTML = modalHTML;
+            document.getElementById('scripture-selection-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('scripture-selection-modal').style.display = 'none';
+            document.getElementById('scripture-selection-modal').innerHTML = '';
+        }
+
+        function addCustomScripture() {
+            const reference = prompt("Enter scripture reference (e.g., Psalm 83:18):");
+            if (!reference) return;
+            
+            const text = prompt("Enter the scripture text:");
+            if (!text) return;
+            
+            const theme = prompt("Enter the theme/topic:") || "Custom";
+            
+            scriptures.push({ reference: reference, text: text, theme: theme, index: scriptures.length });
+            alert('Custom scripture added! You can now select it for memorization.');
+        }
+
+        function setupReviewDates() {
+            const today = new Date();
+            const dates = [
+                new Date(today.getTime() + 1 * 24 * 60 * 60 * 1000),
+                new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000),
+                new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
+                new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000)
+            ];
+            
+            const dateStrings = dates.map(function(date) { return date.toLocaleDateString(); }).join(', ');
+            document.getElementById('review-dates').textContent = 'Review on: ' + dateStrings;
+        }
+
+        window.onload = function() {
+            setupReviewDates();
+            checkDueReviews();
+        };
+    </script>
